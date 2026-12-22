@@ -1,1 +1,14 @@
+# Local settings and keys
 .env
+.env.local
+config.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+
+# Frontend
+node_modules/
+.next/
