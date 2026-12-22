@@ -24,7 +24,7 @@ TAGS_URL = f'{OLLAMA_BASE_URL}/api/tags'
 GEMMA_API_KEY = os.getenv("GEMMA3N_API_KEY", "your-gemma-api-key")
 GEMMA_API_URL = os.getenv("GEMMA3N_API_URL")
 if not GEMMA_API_URL:
-    raise ValueError("GEMMA_API_URL environment variable is required")
+    raise ValueError("GEMMA3N_API_URL environment variable is required")
 
 # JWT configuration
 SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-here")
