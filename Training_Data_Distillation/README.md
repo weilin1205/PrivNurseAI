@@ -24,10 +24,10 @@ Generate training data for consultation note tasks using Claude-Sonnet-4's struc
 
 ```bash
 # Consultation validation dataset
-python privNurse_consult_validation_claude.py
+python PrivNurse_consult_validation_claude.py
 
 # Consultation summary dataset  
-python privNurse_consult_summary_claude.py
+python PrivNurse_consult_summary_claude.py
 ```
 
 ### 2. Discharge Note Datasets (MedGemma-Generated)

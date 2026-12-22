@@ -293,8 +293,8 @@ python PrivNurse_data_preprocessing.py
 ```bash
 cd Training_Data_Distillation
 # Generate consultation datasets with Claude
-python privNurse_consult_validation_claude.py
-python privNurse_consult_summary_claude.py
+python PrivNurse_consult_validation_claude.py
+python PrivNurse_consult_summary_claude.py
 
 # Generate discharge datasets with MedGemma
 jupyter notebook PrivNurse_note_validation_medgemma.ipynb
@@ -351,8 +351,8 @@ python PrivNurse_data_preprocessing.py
 cd Training_Data_Distillation
 
 # For consultation tasks (requires Claude API access)
-python privNurse_consult_validation_claude.py
-python privNurse_consult_summary_claude.py
+python PrivNurse_consult_validation_claude.py
+python PrivNurse_consult_summary_claude.py
 
 # For discharge tasks (requires MedGemma access)
 jupyter notebook PrivNurse_note_validation_medgemma.ipynb
