@@ -213,7 +213,7 @@ ollama serve
 
 #### 3. Setup Backend
 ```bash
-cd backend
+cd privnurse_gemma3n/backend
 
 # Create virtual environment
 python3 -m venv venv
@@ -252,16 +252,19 @@ EXIT;
 
 #### 6. Start Services
 ```bash
+# Run each block from the repository root
+
 # Terminal 1: Start Backend
-cd backend
+cd privnurse_gemma3n/backend
+source venv/bin/activate
 python main.py
 
 # Terminal 2: Start Frontend
-cd frontend
+cd privnurse_gemma3n/frontend
 npm run dev
 
-# Terminal 3: Start Audio API (optional)
-cd ExpertAgentC_LLMServer_Nursing_Note_STT
+# Terminal 3: Start Audio API (optional, run its setup.sh first)
+cd ExpertAgentC_LLMServer_Nursing_Note_STT/gemma-audio-api
 ./start_api.sh
 ```
 
@@ -399,16 +402,19 @@ ollama create gemma-3n-privnurse-note-validation-v1 -f Modelfile_PrivNurse_Disch
 
 ### Running Tests
 ```bash
-# Backend API tests
-cd backend
+# Run each block from the repository root
+
+# Backend route tests
+cd privnurse_gemma3n/backend
+pip install pytest
 python -m pytest tests/
 
-# Frontend component tests
-cd frontend
-npm test
+# Frontend lint
+cd privnurse_gemma3n/frontend
+npm run lint
 
-# Audio API tests
-cd ExpertAgentC_LLMServer_Nursing_Note_STT
+# Audio API tests (needs the running service)
+cd ExpertAgentC_LLMServer_Nursing_Note_STT/gemma-audio-api
 python test_api.py
 ```
 
