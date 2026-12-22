@@ -78,6 +78,51 @@ async def get_inference_history(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.get("/api/history/stats")
+async def get_inference_statistics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get inference statistics and metrics"""
+    try:
+        base_query = db.query(AIInference)
+        
+        # Filter by user for non-admin users
+        if current_user.role != "admin":
+            base_query = base_query.filter(AIInference.user_id == current_user.id)
+        
+        # Total inferences
+        total_inferences = base_query.count()
+        
+        # Inferences by status
+        status_counts = {}
+        for status in ['pending', 'processing', 'completed', 'confirmed', 'rejected']:
+            count = base_query.filter(AIInference.status == status).count()
+            status_counts[status] = count
+        
+        # Inferences by type
+        type_counts = {}
+        for inf_type in ['consultation_summary', 'discharge_note', 'validation', 'transcription']:
+            count = base_query.filter(AIInference.inference_type == inf_type).count()
+            type_counts[inf_type] = count
+        
+        # Recent activity (last 7 days)
+        from datetime import datetime, timedelta
+        week_ago = datetime.now() - timedelta(days=7)
+        recent_count = base_query.filter(AIInference.created_at >= week_ago).count()
+        
+        return {
+            "total_inferences": total_inferences,
+            "status_breakdown": status_counts,
+            "type_breakdown": type_counts,
+            "recent_activity": recent_count,
+            "user_id": current_user.id,
+            "is_admin": current_user.role == "admin"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.get("/api/history/{inference_id}", response_model=AIInferenceResponse)
 async def get_inference_details(
     inference_id: int,
@@ -203,51 +248,6 @@ async def get_patient_inference_history(
             limit=limit,
             pages=pages
         )
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-@router.get("/api/history/stats")
-async def get_inference_statistics(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Get inference statistics and metrics"""
-    try:
-        base_query = db.query(AIInference)
-        
-        # Filter by user for non-admin users
-        if current_user.role != "admin":
-            base_query = base_query.filter(AIInference.user_id == current_user.id)
-        
-        # Total inferences
-        total_inferences = base_query.count()
-        
-        # Inferences by status
-        status_counts = {}
-        for status in ['pending', 'processing', 'completed', 'confirmed', 'rejected']:
-            count = base_query.filter(AIInference.status == status).count()
-            status_counts[status] = count
-        
-        # Inferences by type
-        type_counts = {}
-        for inf_type in ['consultation_summary', 'discharge_note', 'validation', 'transcription']:
-            count = base_query.filter(AIInference.inference_type == inf_type).count()
-            type_counts[inf_type] = count
-        
-        # Recent activity (last 7 days)
-        from datetime import datetime, timedelta
-        week_ago = datetime.now() - timedelta(days=7)
-        recent_count = base_query.filter(AIInference.created_at >= week_ago).count()
-        
-        return {
-            "total_inferences": total_inferences,
-            "status_breakdown": status_counts,
-            "type_breakdown": type_counts,
-            "recent_activity": recent_count,
-            "user_id": current_user.id,
-            "is_admin": current_user.role == "admin"
-        }
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

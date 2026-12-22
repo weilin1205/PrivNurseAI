@@ -1024,6 +1024,44 @@ def calculate_age(birthday) -> str:
     except:
         return "Unknown"
 
+@router.get("/api/discharge-notes/pending-approval", response_model=PaginatedResponse)
+async def get_pending_discharge_notes(
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get discharge notes pending approval (admin only)"""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only administrators can view pending discharge notes"
+        )
+    
+    try:
+        query = db.query(DischargeNote).filter(
+            DischargeNote.status == "pending_approval"
+        )
+        
+        total = query.count()
+        offset = (page - 1) * limit
+        notes = query.order_by(
+            DischargeNote.discharge_date.desc()
+        ).offset(offset).limit(limit).all()
+        
+        pages = math.ceil(total / limit)
+        
+        return PaginatedResponse(
+            items=[DischargeNoteResponse.from_orm(note) for note in notes],
+            total=total,
+            page=page,
+            limit=limit,
+            pages=pages
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.get("/api/discharge-notes/{note_id}", response_model=DischargeNoteResponse)
 async def get_discharge_note(
     note_id: int,
@@ -1224,42 +1262,4 @@ async def submit_final_discharge_note(
         
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-
-@router.get("/api/discharge-notes/pending-approval", response_model=PaginatedResponse)
-async def get_pending_discharge_notes(
-    page: int = Query(1, ge=1),
-    limit: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Get discharge notes pending approval (admin only)"""
-    if current_user.role != "admin":
-        raise HTTPException(
-            status_code=403,
-            detail="Only administrators can view pending discharge notes"
-        )
-    
-    try:
-        query = db.query(DischargeNote).filter(
-            DischargeNote.status == "pending_approval"
-        )
-        
-        total = query.count()
-        offset = (page - 1) * limit
-        notes = query.order_by(
-            DischargeNote.discharge_date.desc()
-        ).offset(offset).limit(limit).all()
-        
-        pages = math.ceil(total / limit)
-        
-        return PaginatedResponse(
-            items=[DischargeNoteResponse.from_orm(note) for note in notes],
-            total=total,
-            page=page,
-            limit=limit,
-            pages=pages
-        )
-        
-    except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

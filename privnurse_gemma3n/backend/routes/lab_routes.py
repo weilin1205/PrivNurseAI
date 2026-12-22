@@ -89,6 +89,36 @@ async def get_lab_reports(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.get("/api/lab-reports/critical")
+async def get_critical_lab_reports(
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get critical lab reports across all patients"""
+    try:
+        query = db.query(LabReport).filter(LabReport.flag == 'CRITICAL')
+        
+        total = query.count()
+        offset = (page - 1) * limit
+        reports = query.order_by(
+            LabReport.test_date.desc()
+        ).offset(offset).limit(limit).all()
+        
+        pages = math.ceil(total / limit)
+        
+        return PaginatedResponse(
+            items=[LabReportResponse.from_orm(report) for report in reports],
+            total=total,
+            page=page,
+            limit=limit,
+            pages=pages
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.get("/api/lab-reports/{report_id}", response_model=LabReportResponse)
 async def get_lab_report(
     report_id: int,
@@ -167,36 +197,6 @@ async def get_patient_lab_reports(
         reports = query.order_by(
             LabReport.test_date.desc(),
             LabReport.id.desc()  # Secondary sort by ID to ensure consistent ordering for same date
-        ).offset(offset).limit(limit).all()
-        
-        pages = math.ceil(total / limit)
-        
-        return PaginatedResponse(
-            items=[LabReportResponse.from_orm(report) for report in reports],
-            total=total,
-            page=page,
-            limit=limit,
-            pages=pages
-        )
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-@router.get("/api/lab-reports/critical")
-async def get_critical_lab_reports(
-    page: int = Query(1, ge=1),
-    limit: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Get critical lab reports across all patients"""
-    try:
-        query = db.query(LabReport).filter(LabReport.flag == 'CRITICAL')
-        
-        total = query.count()
-        offset = (page - 1) * limit
-        reports = query.order_by(
-            LabReport.test_date.desc()
         ).offset(offset).limit(limit).all()
         
         pages = math.ceil(total / limit)
