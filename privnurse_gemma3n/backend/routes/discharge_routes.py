@@ -737,53 +737,6 @@ async def validate_discharge_note(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/debug-discharge-setup")
-async def debug_discharge_setup(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Debug endpoint to check discharge note setup"""
-    try:
-        # Check if there are any AI models
-        all_models = db.query(AIModel).all()
-        discharge_models = db.query(AIModel).filter(
-            AIModel.model_type == 'discharge_note_summary'
-        ).all()
-        active_discharge_models = db.query(AIModel).filter(
-            AIModel.model_type == 'discharge_note_summary',
-            AIModel.is_active == True
-        ).all()
-        
-        # Check if there are any patients
-        patients = db.query(Patient).limit(5).all()
-        
-        return {
-            "total_ai_models": len(all_models),
-            "discharge_note_models": len(discharge_models),
-            "active_discharge_models": len(active_discharge_models),
-            "model_details": [
-                {
-                    "id": model.id,
-                    "model_name": model.model_name,
-                    "model_type": model.model_type,
-                    "is_active": model.is_active
-                } for model in all_models
-            ],
-            "total_patients": db.query(Patient).count(),
-            "sample_patients": [
-                {
-                    "id": patient.id,
-                    "name": patient.name
-                } for patient in patients
-            ],
-            "ollama_config": {
-                "base_url": OLLAMA_BASE_URL,
-                "generate_url": f"{OLLAMA_BASE_URL}/api/generate"
-            }
-        }
-    except Exception as e:
-        return {"error": str(e)}
-
 def safe_isoformat(date_obj):
     """Safely convert date to isoformat string"""
     if date_obj is None:
@@ -1310,50 +1263,3 @@ async def get_pending_discharge_notes(
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-@router.get("/debug-discharge-setup")
-async def debug_discharge_setup(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Debug endpoint to check discharge note setup"""
-    try:
-        # Check if there are any AI models
-        all_models = db.query(AIModel).all()
-        discharge_models = db.query(AIModel).filter(
-            AIModel.model_type == 'discharge_note_summary'
-        ).all()
-        active_discharge_models = db.query(AIModel).filter(
-            AIModel.model_type == 'discharge_note_summary',
-            AIModel.is_active == True
-        ).all()
-        
-        # Check if there are any patients
-        patients = db.query(Patient).limit(5).all()
-        
-        return {
-            "total_ai_models": len(all_models),
-            "discharge_note_models": len(discharge_models),
-            "active_discharge_models": len(active_discharge_models),
-            "model_details": [
-                {
-                    "id": model.id,
-                    "model_name": model.model_name,
-                    "model_type": model.model_type,
-                    "is_active": model.is_active
-                } for model in all_models
-            ],
-            "total_patients": db.query(Patient).count(),
-            "sample_patients": [
-                {
-                    "id": patient.id,
-                    "name": patient.name
-                } for patient in patients
-            ],
-            "ollama_config": {
-                "base_url": OLLAMA_BASE_URL,
-                "generate_url": f"{OLLAMA_BASE_URL}/api/generate"
-            }
-        }
-    except Exception as e:
-        return {"error": str(e)}
